@@ -6,6 +6,8 @@ public class Expense extends Transaction {
 
     @Override
     public void displayTransaction() {
-        System.out.println("Expense: " + getDescription() + " - Amount: " + getAmount());
+        System.out.println("Transaction Type: Expense");
+        System.out.println("Description: " + getDescription());
+        System.out.println("Amount: " + getAmount());
     }
 }

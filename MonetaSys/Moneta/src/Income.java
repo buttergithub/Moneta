@@ -6,6 +6,8 @@ public class Income extends Transaction {
 
     @Override
     public void displayTransaction() {
-        System.out.println("Income: " + getDescription() + " - Amount: " + getAmount());
+        System.out.println("Transaction Type: Income");
+        System.out.println("Description: " + getDescription());
+        System.out.println("Amount: " + getAmount());
     }
 }
