@@ -1,143 +1,67 @@
+import java.util.HashMap;
+import java.util.Map;
+
 public class Moneta {
-    private User user;
-    private double totalIncome;
-    private double totalExpense;
-    private int transactionCount;
-    private int incomeCount;
-    private int expenseCount;
 
-    private Transaction[] transactions;
-    private int transactionIndex;
+    // Map is used to represent a lookup relationship.
+    // Each username is linked to one account.
+    private Map<String, Account> accounts;
 
-    public Moneta(User user) {
-        this.user = user;
-        this.totalIncome = 0;
-        this.totalExpense = 0;
-        this.transactionCount = 0;
-        this.incomeCount = 0;
-        this.expenseCount = 0;
-
-        this.transactions = new Transaction[100];
-        this.transactionIndex = 0;
+    public Moneta() {
+        this.accounts = new HashMap<>();
     }
 
-    public User getUser() {
-        return user;
-    }
+    public void createAccount(String name) {
+        String key = name.trim().toLowerCase();
 
-    public double getTotalIncome() {
-        return totalIncome;
-    }
-
-    public double getTotalExpense() {
-        return totalExpense;
-    }
-
-    public int getTransactionCount() {
-        return transactionCount;
-    }
-
-    public int getIncomeCount() {
-        return incomeCount;
-    }
-
-    public int getExpenseCount() {
-        return expenseCount;
-    }
-
-    public void addIncome(Income income) {
-        validateTransactionDescription(income.getDescription());
-
-        if (income.getAmount() <= 0) {
-            throw new InvalidAmountException("Income amount must be greater than 0.");
+        if (accounts.containsKey(key)) {
+            throw new DuplicateAccountException("An account with this name already exists.");
         }
 
-        totalIncome += income.getAmount();
-        transactionCount++;
-        incomeCount++;
-        storeTransaction(income);
+        User user = new User(name);
+        Account account = new Account(user);
+        accounts.put(key, account);
 
-        System.out.println("\nIncome recorded successfully.");
-        income.displayTransaction();
-        System.out.println("Updated Balance: " + getBalance());
+        System.out.println("\nAccount created successfully for " + user.getName() + ".");
     }
 
-    public void addExpense(Expense expense) {
-        validateTransactionDescription(expense.getDescription());
+    public Account getAccount(String name) {
+        String key = name.trim().toLowerCase();
 
-        if (expense.getAmount() <= 0) {
-            throw new InvalidAmountException("Expense amount must be greater than 0.");
+        if (!accounts.containsKey(key)) {
+            throw new AccountNotFoundException("Account not found for user: " + name);
         }
 
-        if (expense.getAmount() > getBalance()) {
-            throw new InsufficientBalanceException(
-                    "Expense exceeds available balance. Current balance is " + getBalance() + "."
-            );
+        return accounts.get(key);
+    }
+
+    public void removeAccount(String name) {
+        String key = name.trim().toLowerCase();
+
+        if (!accounts.containsKey(key)) {
+            throw new AccountNotFoundException("Cannot remove account. User not found: " + name);
         }
 
-        totalExpense += expense.getAmount();
-        transactionCount++;
-        expenseCount++;
-        storeTransaction(expense);
-
-        System.out.println("\nExpense recorded successfully.");
-        expense.displayTransaction();
-        System.out.println("Updated Balance: " + getBalance());
+        accounts.remove(key);
+        System.out.println("\nAccount removed successfully for " + name + ".");
     }
 
-    public double getBalance() {
-        return totalIncome - totalExpense;
-    }
-
-    public void displaySummary() {
+    public void displayAllAccounts() {
         System.out.println("\n====================================");
-        System.out.println("         MONETA BUDGET SUMMARY");
-        System.out.println("====================================");
-        System.out.println("User: " + user.getName());
-        System.out.println("Total Income: " + totalIncome);
-        System.out.println("Total Expense: " + totalExpense);
-        System.out.println("Remaining Balance: " + getBalance());
-        System.out.println("Total Transactions: " + transactionCount);
-        System.out.println("Number of Income Entries: " + incomeCount);
-        System.out.println("Number of Expense Entries: " + expenseCount);
-
-        if (getBalance() == 0) {
-            System.out.println("Financial Status: Neutral balance.");
-        } else if (getBalance() > 0) {
-            System.out.println("Financial Status: Positive balance.");
-        } else {
-            System.out.println("Financial Status: Negative balance.");
-        }
-    }
-
-    public void displayAllTransactions() {
-        System.out.println("\n====================================");
-        System.out.println("       MONETA TRANSACTION HISTORY");
+        System.out.println("         ALL REGISTERED ACCOUNTS");
         System.out.println("====================================");
 
-        if (transactionIndex == 0) {
-            System.out.println("No transactions recorded yet.");
+        if (accounts.isEmpty()) {
+            System.out.println("No accounts registered yet.");
             return;
         }
 
-        for (int i = 0; i < transactionIndex; i++) {
-            System.out.println("\nTransaction " + (i + 1) + ":");
-            transactions[i].displayTransaction();
+        for (Account account : accounts.values()) {
+            System.out.println("- " + account.getUser().getName());
         }
     }
 
-    private void storeTransaction(Transaction transaction) {
-        if (transactionIndex < transactions.length) {
-            transactions[transactionIndex] = transaction;
-            transactionIndex++;
-        } else {
-            System.out.println("Warning: Transaction storage is full. Cannot store more transactions.");
-        }
-    }
-
-    private void validateTransactionDescription(String description) {
-        if (description == null || description.trim().isEmpty()) {
-            throw new InvalidAmountException("Transaction description cannot be empty.");
-        }
+    public int getAccountCount() {
+        return accounts.size();
     }
 }

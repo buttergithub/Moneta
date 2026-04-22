@@ -15,5 +15,13 @@ public abstract class Transaction {
         return description;
     }
 
+    public String getTransactionDetails() {
+        return "Description: " + description + ", Amount: " + amount;
+    }
+
+    public abstract String getTransactionType();
+
+    public abstract double calculateEffect(double currentBalance);
+
     public abstract void displayTransaction();
 }

@@ -4,39 +4,27 @@ import java.util.Scanner;
 public class Main {
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
-        Moneta moneta = null;
+        Moneta moneta = new Moneta();
 
         System.out.println("====================================");
         System.out.println("       Welcome to Moneta");
-        System.out.println(" Personal Budget Tracker System");
+        System.out.println(" Multi-User Budget Tracker ");
         System.out.println("====================================");
-
-        while (moneta == null) {
-            try {
-                System.out.print("Enter your name: ");
-                String name = scanner.nextLine();
-
-                User user = new User(name);
-                moneta = new Moneta(user);
-
-                System.out.println("\nAccount created successfully for " + user.getName() + ".");
-            } catch (InvalidNameException e) {
-                System.out.println("Error: " + e.getMessage());
-            }
-        }
 
         int choice = 0;
 
         do {
             try {
                 System.out.println("\n====================================");
-                System.out.println("Hello, " + moneta.getUser().getName());
                 System.out.println("Choose an option:");
-                System.out.println("1. Add Income");
-                System.out.println("2. Add Expense");
-                System.out.println("3. View Budget Summary");
-                System.out.println("4. View Transaction History");
-                System.out.println("5. Exit");
+                System.out.println("1. Create Account");
+                System.out.println("2. Add Income");
+                System.out.println("3. Add Expense");
+                System.out.println("4. View Budget Summary");
+                System.out.println("5. View Transaction History");
+                System.out.println("6. View All Accounts");
+                System.out.println("7. Remove Account");
+                System.out.println("8. Exit");
                 System.out.print("Enter your choice: ");
 
                 choice = scanner.nextInt();
@@ -44,42 +32,67 @@ public class Main {
 
                 switch (choice) {
                     case 1:
-                        handleIncome(scanner, moneta);
+                        createAccount(scanner, moneta);
                         break;
 
                     case 2:
-                        handleExpense(scanner, moneta);
+                        handleIncome(scanner, moneta);
                         break;
 
                     case 3:
-                        moneta.displaySummary();
+                        handleExpense(scanner, moneta);
                         break;
 
                     case 4:
-                        moneta.displayAllTransactions();
+                        viewSummary(scanner, moneta);
                         break;
 
                     case 5:
+                        viewTransactionHistory(scanner, moneta);
+                        break;
+
+                    case 6:
+                        moneta.displayAllAccounts();
+                        break;
+
+                    case 7:
+                        removeAccount(scanner, moneta);
+                        break;
+
+                    case 8:
                         System.out.println("\nThank you for using Moneta.");
                         System.out.println("Session ended successfully.");
                         break;
 
                     default:
-                        System.out.println("Error: Invalid menu choice. Please choose from 1 to 5.");
+                        System.out.println("Error: Invalid menu choice. Please choose from 1 to 8.");
                 }
 
             } catch (InputMismatchException e) {
-                System.out.println("Error: Invalid input. Please enter a number from 1 to 5.");
+                System.out.println("Error: Invalid input. Please enter a number from 1 to 8.");
                 scanner.nextLine();
+            } catch (MonetaException e) {
+                System.out.println("Error: " + e.getMessage());
             } catch (Exception e) {
                 System.out.println("Unexpected Error: " + e.getMessage());
             }
 
-        } while (choice != 5);
+        } while (choice != 8);
+    }
+
+    public static void createAccount(Scanner scanner, Moneta moneta) {
+        System.out.print("Enter user name: ");
+        String name = scanner.nextLine();
+        moneta.createAccount(name);
     }
 
     public static void handleIncome(Scanner scanner, Moneta moneta) {
         try {
+            System.out.print("Enter account name: ");
+            String accountName = scanner.nextLine();
+
+            Account account = moneta.getAccount(accountName);
+
             System.out.print("Enter income amount: ");
             double incomeAmount = scanner.nextDouble();
             scanner.nextLine();
@@ -88,9 +101,11 @@ public class Main {
             String incomeDesc = scanner.nextLine();
 
             Income income = new Income(incomeAmount, incomeDesc);
-            moneta.addIncome(income);
+            account.addIncome(income);
 
         } catch (InvalidAmountException e) {
+            System.out.println("Error: " + e.getMessage());
+        } catch (AccountNotFoundException e) {
             System.out.println("Error: " + e.getMessage());
         } catch (InputMismatchException e) {
             System.out.println("Error: Please enter a valid number for income.");
@@ -100,6 +115,11 @@ public class Main {
 
     public static void handleExpense(Scanner scanner, Moneta moneta) {
         try {
+            System.out.print("Enter account name: ");
+            String accountName = scanner.nextLine();
+
+            Account account = moneta.getAccount(accountName);
+
             System.out.print("Enter expense amount: ");
             double expenseAmount = scanner.nextDouble();
             scanner.nextLine();
@@ -108,15 +128,55 @@ public class Main {
             String expenseDesc = scanner.nextLine();
 
             Expense expense = new Expense(expenseAmount, expenseDesc);
-            moneta.addExpense(expense);
+            account.addExpense(expense);
 
         } catch (InvalidAmountException e) {
             System.out.println("Error: " + e.getMessage());
         } catch (InsufficientBalanceException e) {
             System.out.println("Error: " + e.getMessage());
+        } catch (AccountNotFoundException e) {
+            System.out.println("Error: " + e.getMessage());
         } catch (InputMismatchException e) {
             System.out.println("Error: Please enter a valid number for expense.");
             scanner.nextLine();
+        }
+    }
+
+    public static void viewSummary(Scanner scanner, Moneta moneta) {
+        try {
+            System.out.print("Enter account name: ");
+            String accountName = scanner.nextLine();
+
+            Account account = moneta.getAccount(accountName);
+            account.displaySummary();
+
+        } catch (AccountNotFoundException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+    }
+
+    public static void viewTransactionHistory(Scanner scanner, Moneta moneta) {
+        try {
+            System.out.print("Enter account name: ");
+            String accountName = scanner.nextLine();
+
+            Account account = moneta.getAccount(accountName);
+            account.displayAllTransactions();
+
+        } catch (AccountNotFoundException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+    }
+
+    public static void removeAccount(Scanner scanner, Moneta moneta) {
+        try {
+            System.out.print("Enter account name to remove: ");
+            String accountName = scanner.nextLine();
+
+            moneta.removeAccount(accountName);
+
+        } catch (AccountNotFoundException e) {
+            System.out.println("Error: " + e.getMessage());
         }
     }
 }

@@ -5,9 +5,19 @@ public class Income extends Transaction {
     }
 
     @Override
+    public String getTransactionType() {
+        return "Income";
+    }
+
+    @Override
+    public double calculateEffect(double currentBalance) {
+        return currentBalance + getAmount();
+    }
+
+    @Override
     public void displayTransaction() {
-        System.out.println("Transaction Type: Income");
-        System.out.println("Description: " + getDescription());
-        System.out.println("Amount: " + getAmount());
+        System.out.println("Transaction Type: " + getTransactionType());
+        System.out.println("This transaction adds money to the account.");
+        System.out.println(getTransactionDetails());
     }
 }
