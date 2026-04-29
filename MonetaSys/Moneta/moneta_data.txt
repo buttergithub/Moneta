@@ -1,0 +1,5 @@
+ACCOUNT|Sandra
+TRANSACTION|Sandra|Income|200000.0|Salary
+TRANSACTION|Sandra|Expense|100000.0|Electricity, food, shelter
+TRANSACTION|Sandra|Income|200000.0|Salary
+TRANSACTION|Sandra|Expense|100000.0|Electricity, food, shelter
